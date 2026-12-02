@@ -1,0 +1,37 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: loja-web-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: loja_web
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8"
+    ports:
+      # Porta 5433 no computador para não conflitar com um PostgreSQL local
+      - "5433:5432"
+    volumes:
+      - loja_web_dados:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d loja_web"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    container_name: loja-web-app
+    restart: unless-stopped
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/loja_web
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  loja_web_dados:
