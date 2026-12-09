@@ -1,10 +1,22 @@
 {
   "name": "Loja Web - Java 21 + PostgreSQL",
-  "dockerComposeFile": "docker-compose.yml",
-  "service": "app",
-  "workspaceFolder": "/workspace",
+  "build": {
+    "dockerfile": "Dockerfile"
+  },
   "features": {
-    "ghcr.io/devcontainers/features/github-cli:1": {}
+    "ghcr.io/devcontainers/features/github-cli:1": {},
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
+  "containerEnv": {
+    "DB_URL": "jdbc:postgresql://localhost:5432/loja_web",
+    "DB_USER": "postgres",
+    "DB_PASSWORD": "postgres",
+    "PGHOST": "localhost",
+    "PGPORT": "5432",
+    "PGDATABASE": "loja_web",
+    "PGUSER": "postgres",
+    "PGPASSWORD": "postgres",
+    "TZ": "America/Sao_Paulo"
   },
   "forwardPorts": [8080],
   "portsAttributes": {
@@ -14,7 +26,8 @@
       "protocol": "http"
     }
   },
-  "postCreateCommand": "chmod +x mvnw start-codespaces.sh && ./mvnw -B package",
+  "postCreateCommand": "chmod +x mvnw start-codespaces.sh .devcontainer/setup-db.sh && bash .devcontainer/setup-db.sh && ./mvnw -B package",
+  "postStartCommand": "bash .devcontainer/setup-db.sh",
   "postAttachCommand": "if [ -n \"$CODESPACE_NAME\" ] && command -v gh >/dev/null 2>&1; then gh codespace ports visibility 8080:public -c \"$CODESPACE_NAME\" || true; fi",
   "customizations": {
     "vscode": {

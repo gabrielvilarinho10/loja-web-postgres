@@ -59,15 +59,15 @@ Também é possível cadastrar novos usuários em `/cadastro`.
 
 ## Como executar no GitHub Codespaces (recomendado)
 
-O projeto possui configuração pronta em `.devcontainer/` com **Java 21**, **Maven**, **PostgreSQL 16** (iniciado automaticamente), cliente `psql` e **GitHub CLI (`gh`)**.
+O projeto possui configuração pronta em `.devcontainer/` com **Java 21**, **Maven**, **PostgreSQL** (iniciado e configurado automaticamente), cliente `psql`, **Docker** e **GitHub CLI (`gh`)**.
 
 ### 1. Abrir o Codespace
 
 1. Acesse o repositório no GitHub.
 2. Clique em **Code → Codespaces → Create codespace on main**.
 3. Aguarde a criação do ambiente:
-   - O contêiner do **PostgreSQL (`db`)** sobe automaticamente com o banco `loja_web`.
-   - O `postCreateCommand` dá permissão ao `mvnw` e pré-compila o projeto (`./mvnw -B package`).
+   - O serviço do **PostgreSQL** inicia automaticamente com o banco `loja_web` (usuário `postgres` / senha `postgres`).
+   - O `postCreateCommand` dá permissão aos scripts e pré-compila o projeto (`./mvnw -B package`).
 
 ### 2. Iniciar a aplicação Java Web (Tomcat 9)
 
