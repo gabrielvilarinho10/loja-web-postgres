@@ -28,12 +28,5 @@
   },
   "postCreateCommand": "chmod +x mvnw start-codespaces.sh .devcontainer/setup-db.sh && bash .devcontainer/setup-db.sh && ./mvnw -B package",
   "postStartCommand": "bash .devcontainer/setup-db.sh",
-  "postAttachCommand": "if [ -n \"$CODESPACE_NAME\" ] && command -v gh >/dev/null 2>&1; then gh codespace ports visibility 8080:public -c \"$CODESPACE_NAME\" || true; fi",
-  "customizations": {
-    "vscode": {
-      "extensions": [
-        "vscjava.vscode-java-pack"
-      ]
-    }
-  }
+  "postAttachCommand": "if [ -n \"$CODESPACE_NAME\" ] && command -v gh >/dev/null 2>&1; then gh codespace ports visibility 8080:public -c \"$CODESPACE_NAME\" || true; fi"
 }
