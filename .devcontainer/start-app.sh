@@ -18,7 +18,8 @@ if [ -d /opt/tomcat ]; then
 
   rm -rf /opt/tomcat/webapps/ROOT /opt/tomcat/webapps/ROOT.war
   cp target/loja-web-sessao.war /opt/tomcat/webapps/ROOT.war
-  /opt/tomcat/bin/startup.sh >/dev/null
+  # Executa em sessão própria (setsid) com descritores fechados para sobreviver ao fim do postStartCommand
+  setsid /opt/tomcat/bin/startup.sh </dev/null >/dev/null 2>&1
 
   for i in $(seq 1 40); do
     if curl -sf http://localhost:8080/ >/dev/null 2>&1; then
