@@ -7,4 +7,9 @@ RUN rm -f /etc/apt/sources.list.d/yarn* \
     && service postgresql start \
     && su - postgres -c "psql -d postgres -c \"ALTER USER postgres WITH PASSWORD 'postgres';\"" \
     && su - postgres -c "createdb -E UTF8 loja_web" \
-    && service postgresql stop
+    && service postgresql stop \
+    && mkdir -p /opt/tomcat \
+    && curl -fsSL https://archive.apache.org/dist/tomcat/tomcat-9/v9.0.89/bin/apache-tomcat-9.0.89.tar.gz \
+       | tar -xz -C /opt/tomcat --strip-components=1 \
+    && rm -rf /opt/tomcat/webapps/* \
+    && chown -R vscode:vscode /opt/tomcat

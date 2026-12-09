@@ -59,34 +59,24 @@ Também é possível cadastrar novos usuários em `/cadastro`.
 
 ## Como executar no GitHub Codespaces (recomendado)
 
-O projeto possui configuração pronta em `.devcontainer/` com **Java 21**, **Maven**, **PostgreSQL** (iniciado e configurado automaticamente), cliente `psql`, **Docker** e **GitHub CLI (`gh`)**.
+O projeto possui configuração pronta em `.devcontainer/` com **Java 21**, **Maven**, **PostgreSQL 15**, **Apache Tomcat 9** (iniciados automaticamente), cliente `psql`, **Docker** e **GitHub CLI (`gh`)**.
 
 ### 1. Abrir o Codespace
 
 1. Acesse o repositório no GitHub.
 2. Clique em **Code → Codespaces → Create codespace on main**.
 3. Aguarde a criação do ambiente:
-   - O serviço do **PostgreSQL** inicia automaticamente com o banco `loja_web` (usuário `postgres` / senha `postgres`).
-   - O `postCreateCommand` dá permissão aos scripts e pré-compila o projeto (`./mvnw -B package`).
+   - O **PostgreSQL** inicia automaticamente com o banco `loja_web` (usuário `postgres` / senha `postgres`).
+   - O projeto é compilado (`./mvnw -B package`) e o **Tomcat 9** sobe automaticamente na porta **8080** (na raiz `/`), testando a conexão com o PostgreSQL e criando tabelas e dados iniciais.
 
-### 2. Iniciar a aplicação Java Web (Tomcat 9)
-
-No terminal do Codespaces, execute:
-
-```bash
-./start-codespaces.sh
-```
-
-*(Ou manualmente: `./mvnw clean package cargo:run`)*
-
-Aguarde aparecer no terminal a mensagem indicando que o servidor está pronto (`Press Ctrl-C to stop the container...`). A aplicação é publicada na raiz (`/`) na porta **8080**, testa a conexão com o PostgreSQL e cria automaticamente as tabelas e os dados iniciais.
-
-### 3. Configurar a porta 8080 como pública e acessar
+### 2. Configurar a porta 8080 como pública e acessar
 
 1. Abra a aba **Ports** (Portas) no painel inferior do Codespaces.
 2. Localize a porta **8080 (`Loja Web (Tomcat)`)**.
 3. Caso não esteja pública, clique com o botão direito na linha da porta **8080** → **Port Visibility** → **Public** (ou execute no terminal: `gh codespace ports visibility 8080:public -c "$CODESPACE_NAME"`).
 4. Clique no ícone de globo / endereço encaminhado (`https://<nome-do-codespace>-8080.app.github.dev`) para abrir a aplicação no navegador e compartilhar a URL pública.
+
+> **Após editar o código (opcional):** para recompilar e reimplantar a aplicação no Tomcat do Codespaces, execute `./start-codespaces.sh` (e acompanhe logs com `tail -f /opt/tomcat/logs/catalina.out`).
 
 ---
 
