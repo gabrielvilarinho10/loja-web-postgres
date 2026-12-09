@@ -15,9 +15,9 @@ import java.util.Optional;
  */
 public class ProdutoDAO {
     private static final String SQL_LISTAR_TODOS =
-            "SELECT id, nome, descricao, preco FROM produto ORDER BY id";
+            "SELECT id, nome, descricao, preco, ativo FROM produto WHERE ativo = TRUE ORDER BY id";
     private static final String SQL_BUSCAR_POR_ID =
-            "SELECT id, nome, descricao, preco FROM produto WHERE id = ?";
+            "SELECT id, nome, descricao, preco, ativo FROM produto WHERE id = ? AND ativo = TRUE";
 
     public List<Produto> listarTodos() {
         List<Produto> produtos = new ArrayList<>();
@@ -53,6 +53,7 @@ public class ProdutoDAO {
                 rs.getInt("id"),
                 rs.getString("nome"),
                 rs.getString("descricao"),
-                rs.getBigDecimal("preco"));
+                rs.getBigDecimal("preco"),
+                rs.getBoolean("ativo"));
     }
 }

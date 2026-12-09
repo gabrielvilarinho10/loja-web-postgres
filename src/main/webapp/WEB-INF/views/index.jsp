@@ -1,4 +1,4 @@
-<%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" language="java" %>
+<%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" language="java" session="false" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -19,11 +19,14 @@
             <a class="ativo" href="${pageContext.request.contextPath}/">Início</a>
             <a href="${pageContext.request.contextPath}/produtos">Produtos</a>
             <a href="${pageContext.request.contextPath}/carrinho">Carrinho</a>
+            <c:if test="${not empty usuarioLogado}">
+                <a href="${pageContext.request.contextPath}/pedidos">Pedidos</a>
+            </c:if>
 
             <div class="usuario-topo">
                 <c:choose>
-                    <c:when test="${not empty sessionScope.usuarioLogado}">
-                        <span class="usuario-nome">Olá, ${sessionScope.usuarioLogado.nome}</span>
+                    <c:when test="${not empty usuarioLogado}">
+                        <span class="usuario-nome">Olá, <c:out value="${usuarioLogado.nome}"/></span>
                         <a class="btn-sair" href="${pageContext.request.contextPath}/logout">Sair</a>
                     </c:when>
                     <c:otherwise>
@@ -40,10 +43,10 @@
         <div class="container">
             <span class="badge">Projeto Java Web</span>
             <h2>Sua loja de equipamentos de informática</h2>
-            <p>Projeto didático para praticar HTTP, Servlets, HttpSession, JSP, EL/JSTL e organização de endpoints.</p>
+            <p>Projeto didático para praticar Servlets, HttpSession, Filters, Listeners, JSP, EL/JSTL e persistência em PostgreSQL com JDBC.</p>
             <div class="hero-acoes">
-                <a class="btn btn-primario" href="produtos">Ver produtos</a>
-                <a class="btn btn-secundario" href="carrinho">Meu carrinho</a>
+                <a class="btn btn-primario" href="${pageContext.request.contextPath}/produtos">Ver produtos</a>
+                <a class="btn btn-secundario" href="${pageContext.request.contextPath}/carrinho">Meu carrinho</a>
             </div>
         </div>
     </section>
@@ -53,22 +56,32 @@
         <div class="cards">
             <article class="card">
                 <h3>Produtos</h3>
-                <p>Consulte os equipamentos disponíveis na loja.</p>
-                <a href="produtos">Ver produtos →</a>
+                <p>Consulte os equipamentos disponíveis cadastrados no PostgreSQL.</p>
+                <a href="${pageContext.request.contextPath}/produtos">Ver produtos &rarr;</a>
             </article>
             <article class="card">
                 <h3>Carrinho</h3>
                 <p>Adicione produtos e mantenha suas escolhas durante a sessão.</p>
-                <a href="carrinho">Ver carrinho →</a>
+                <a href="${pageContext.request.contextPath}/carrinho">Ver carrinho &rarr;</a>
             </article>
             <article class="card">
-                <h3>Java Web</h3>
-                <p>Implemente a comunicação entre navegador, Servlet, sessão e JSP.</p>
+                <h3>Pedidos</h3>
+                <p>Finalize sua compra com transação JDBC e acompanhe seus pedidos salvos.</p>
+                <a href="${pageContext.request.contextPath}/pedidos">Ver pedidos &rarr;</a>
             </article>
         </div>
     </section>
 </main>
 
-<footer><div class="container">Programação para Web I</div></footer>
+<footer>
+    <div class="container">
+        <p class="rodape-titulo">Programação para Web I</p>
+        <p class="rodape-info">
+            Aplicação iniciada em: <strong><c:out value="${applicationScope.inicioAplicacao}"/></strong>
+            &nbsp;|&nbsp;
+            Sessões ativas: <strong><c:out value="${applicationScope.sessoesAtivas}"/></strong>
+        </p>
+    </div>
+</footer>
 </body>
 </html>

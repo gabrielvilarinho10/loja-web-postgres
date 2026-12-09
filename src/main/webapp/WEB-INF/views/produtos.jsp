@@ -17,11 +17,12 @@
             <a href="${pageContext.request.contextPath}/">Início</a>
             <a class="ativo" href="${pageContext.request.contextPath}/produtos">Produtos</a>
             <a href="${pageContext.request.contextPath}/carrinho">Carrinho</a>
+            <a href="${pageContext.request.contextPath}/pedidos">Pedidos</a>
 
             <div class="usuario-topo">
                 <c:choose>
                     <c:when test="${not empty sessionScope.usuarioLogado}">
-                        <span class="usuario-nome">Olá, ${sessionScope.usuarioLogado.nome}</span>
+                        <span class="usuario-nome">Olá, <c:out value="${sessionScope.usuarioLogado.nome}"/></span>
                         <a class="btn-sair" href="${pageContext.request.contextPath}/logout">Sair</a>
                     </c:when>
                     <c:otherwise>
@@ -65,6 +66,15 @@
     </div>
 </main>
 
-<footer><div class="container">Programação para Web I</div></footer>
+<footer>
+    <div class="container">
+        <p class="rodape-titulo">Programação para Web I</p>
+        <p class="rodape-info">
+            Aplicação iniciada em: <strong><c:out value="${applicationScope.inicioAplicacao}"/></strong>
+            &nbsp;|&nbsp;
+            Sessões ativas: <strong><c:out value="${applicationScope.sessoesAtivas}"/></strong>
+        </p>
+    </div>
+</footer>
 </body>
 </html>

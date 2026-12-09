@@ -165,6 +165,11 @@ body {
     width: 100%;
 }
 
+.btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
 .cards {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -325,6 +330,77 @@ footer {
     background: #4f4f4f;
     color: white;
     text-align: center;
+}
+
+.rodape-titulo {
+    margin: 0 0 8px;
+    font-weight: bold;
+}
+
+.rodape-info {
+    margin: 0;
+    font-size: 13px;
+    color: #e4e4e4;
+}
+
+/* Checkout e Pedidos */
+.checkout-card {
+    margin-bottom: 20px;
+}
+
+.checkout-card h3 {
+    margin-top: 0;
+}
+
+.pedido-cabecalho {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.pedido-cabecalho h3 {
+    margin: 0;
+}
+
+.pedido-data {
+    font-size: 13px;
+    color: #666;
+}
+
+.tabela-itens {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0 18px;
+}
+
+.tabela-itens th,
+.tabela-itens td {
+    padding: 12px 14px;
+    text-align: left;
+    border-bottom: 1px solid #eeeeee;
+}
+
+.tabela-itens thead th {
+    background: #edf6ed;
+    color: #2d2d2d;
+    font-size: 14px;
+}
+
+.checkout-total {
+    margin: 0;
+    font-size: 18px;
+    color: #2d2d2d;
+    text-align: right;
+}
+
+.acoes-checkout {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 20px;
 }
 
 /* Autenticação e Usuário no Topo */

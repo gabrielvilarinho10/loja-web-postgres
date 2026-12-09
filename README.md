@@ -1,220 +1,186 @@
-# Loja Web — projeto inicial
+# Loja Web — E-commerce Java Web com PostgreSQL
 
-Projeto-base da atividade prática de Programação para Web I.
+**Aluno:** Gabriel Victor Silva Vilarinho  
+**Disciplina:** Programação para Web I — IFTO
 
-## Objetivo
+## Descrição do projeto
 
-Implementar uma pequena loja Web usando Java EE 8, Servlets, HttpSession, JSP, EL/JSTL e endpoints orientados a recursos.
+Aplicação Web de comércio eletrônico de equipamentos de informática desenvolvida com **Java EE 8 (Servlets 4.0, JSP, EL/JSTL)**, **HttpSession**, **Servlet Filters**, **Listeners** e persistência em **PostgreSQL via JDBC (padrão DAO)**.
 
-## Importante
+### Principais recursos implementados
 
-Os arquivos Java fornecidos são apenas esqueletos e não possuem a implementação da atividade.
-As páginas JSP possuem conteúdo estático propositalmente. O aluno deverá substituir os dados fixos por dados enviados pelos Servlets e acessados com Expression Language/JSTL.
+- **Banco de dados PostgreSQL** com as tabelas `usuario`, `produto`, `pedido` e `pedido_item` (com chaves estrangeiras e script idempotente em `src/main/resources/db/schema.sql`).
+- **Camada DAO (JDBC puro):** `ConnectionFactory`, `UsuarioDAO`, `ProdutoDAO` e `PedidoDAO` (gravação de pedido e itens em transação única com `commit()` e `rollback()` em erro).
+- **Sessão (`HttpSession`):** mantém `usuarioLogado` e `carrinho`; limpa o carrinho somente após a confirmação bem-sucedida do pedido.
+- **Servlet Filters (ordenados no `web.xml`):**
+  1. `EncodingFilter` (`/*`) — configura UTF-8 em todas as requisições e respostas.
+  2. `AutenticacaoFilter` (`/produtos`, `/carrinho`, `/carrinho/*`, `/checkout`, `/pedidos`, `/pedidos/*`) — verifica `usuarioLogado` sem criar sessão e redireciona para `/login` quando não autenticado, mantendo públicos `/`, `/login`, `/cadastro`, `/logout` e `/assets/*`.
+- **Listeners:**
+  - `AplicacaoListener` (`ServletContextListener`) — registra `inicioAplicacao` no `ServletContext`, testa a conexão com o PostgreSQL na inicialização e aplica `db/schema.sql`.
+  - `SessaoListener` (`HttpSessionListener`) — mantém o contador thread-safe `sessoesAtivas` no `ServletContext`.
+- **Página principal e rodapé:** exibe `Olá, Nome do Usuário` quando autenticado e apresenta no rodapé `Aplicação iniciada em: ...` e `Sessões ativas: ...`.
+- **Fechamento de pedido (`/checkout` e `/pedidos`):** revisão do cliente, itens, quantidades, subtotais e total antes de confirmar e gravar no PostgreSQL.
 
-## Endpoints esperados
+---
 
-- GET `/produtos`
-- GET `/carrinho`
-- POST `/carrinho/itens`
-- DELETE `/carrinho/itens?id={id}`
-- DELETE `/carrinho`
+## Credenciais de teste
 
-## Restrições
+Os usuários abaixo são criados automaticamente na inicialização da aplicação:
 
-- O carrinho deve ser mantido em `HttpSession`.
-- O atributo da sessão deve se chamar `carrinho`.
-- Não usar Scriptlets nas JSPs.
-- Não usar variável `static` para armazenar carrinhos.
-- Identificadores específicos devem ser enviados por query string quando aplicável.
+| Perfil / Nome | E-mail | Senha |
+|---|---|---|
+| Administrador | `admin@test.com` | `admin123` |
+| Carlos Lima | `carlos.lima@email.com` | `123456` |
+| Ana Beatriz Santos | `ana.beatriz@email.com` | `123456` |
 
-## Banco de dados (PostgreSQL)
+Também é possível cadastrar novos usuários em `/cadastro`.
 
-Produtos e usuários ficam salvos no PostgreSQL e são acessados via JDBC. O carrinho continua na `HttpSession`, como pedem as restrições.
+---
 
-### 1. Criar o banco
+## Endpoints principais
 
-```sql
-CREATE DATABASE loja_web ENCODING 'UTF8';
+| Método | Endpoint | Acesso | Descrição |
+|---|---|---|---|
+| `GET` | `/` | Público | Página inicial (saudação do usuário e informações dos Listeners no rodapé) |
+| `GET` / `POST` | `/login` | Público | Formulário e autenticação via `UsuarioDAO` (PostgreSQL) |
+| `GET` / `POST` | `/cadastro` | Público | Cadastro de novo usuário no PostgreSQL |
+| `GET` / `POST` | `/logout` | Público | Invalida a sessão e redireciona para `/` |
+| `GET` | `/assets/*` | Público | Arquivos estáticos (CSS) |
+| `GET` | `/produtos` | Protegido | Lista produtos ativos cadastrados no PostgreSQL (`ProdutoDAO`) |
+| `GET` | `/carrinho` | Protegido | Exibe itens e totais do carrinho na `HttpSession` |
+| `DELETE` | `/carrinho` | Protegido | Limpa o carrinho da sessão |
+| `POST` | `/carrinho/itens` | Protegido | Adiciona produto (`id`) ao carrinho na sessão |
+| `DELETE` | `/carrinho/itens?id={id}` | Protegido | Remove um produto específico do carrinho |
+| `GET` | `/checkout` | Protegido | Tela de revisão e fechamento do pedido |
+| `POST` | `/pedidos` | Protegido | Confirma o pedido em transação JDBC (`pedido` + `pedido_item`) e limpa o carrinho |
+| `GET` | `/pedidos` | Protegido | Exibe confirmação do pedido recém-criado e histórico de pedidos do usuário |
+
+---
+
+## Como executar no GitHub Codespaces (recomendado)
+
+O projeto possui configuração pronta em `.devcontainer/` com **Java 21**, **Maven**, **PostgreSQL 16** (iniciado automaticamente), cliente `psql` e **GitHub CLI (`gh`)**.
+
+### 1. Abrir o Codespace
+
+1. Acesse o repositório no GitHub.
+2. Clique em **Code → Codespaces → Create codespace on main**.
+3. Aguarde a criação do ambiente:
+   - O contêiner do **PostgreSQL (`db`)** sobe automaticamente com o banco `loja_web`.
+   - O `postCreateCommand` dá permissão ao `mvnw` e pré-compila o projeto (`./mvnw -B package`).
+
+### 2. Iniciar a aplicação Java Web (Tomcat 9)
+
+No terminal do Codespaces, execute:
+
+```bash
+./start-codespaces.sh
 ```
 
-### 2. Configurar o acesso
+*(Ou manualmente: `./mvnw clean package cargo:run`)*
 
-Edite `src/main/resources/db.properties`:
+Aguarde aparecer no terminal a mensagem indicando que o servidor está pronto (`Press Ctrl-C to stop the container...`). A aplicação é publicada na raiz (`/`) na porta **8080**, testa a conexão com o PostgreSQL e cria automaticamente as tabelas e os dados iniciais.
 
-```properties
-db.url=jdbc:postgresql://localhost:5432/loja_web
-db.user=postgres
-db.password=postgres
+### 3. Configurar a porta 8080 como pública e acessar
+
+1. Abra a aba **Ports** (Portas) no painel inferior do Codespaces.
+2. Localize a porta **8080 (`Loja Web (Tomcat)`)**.
+3. Caso não esteja pública, clique com o botão direito na linha da porta **8080** → **Port Visibility** → **Public** (ou execute no terminal: `gh codespace ports visibility 8080:public -c "$CODESPACE_NAME"`).
+4. Clique no ícone de globo / endereço encaminhado (`https://<nome-do-codespace>-8080.app.github.dev`) para abrir a aplicação no navegador e compartilhar a URL pública.
+
+---
+
+## Como testar o fechamento do pedido (e demais fluxos)
+
+1. **Proteção de rotas sem login:** sem estar logado, acesse `/produtos`, `/carrinho`, `/checkout` ou `/pedidos` — o `AutenticacaoFilter` deve redirecionar para `/login`. Confirme que `/`, `/login` e `/assets/css/style.css` continuam públicos.
+2. **Login inválido e válido:**
+   - Em `/login`, tente uma senha errada e confirme a mensagem de erro.
+   - Entre com `admin@test.com` / `admin123` (ou `carlos.lima@email.com` / `123456`).
+   - Na página inicial (`/`), confirme a exibição de `Olá, Administrador` e o incremento de `Sessões ativas` no rodapé.
+3. **Produtos e carrinho:**
+   - Acesse `/produtos` (carregados do PostgreSQL) e adicione um ou mais itens ao carrinho.
+   - Em `/carrinho`, verifique quantidades, subtotais e total.
+4. **Checkout e confirmação:**
+   - Clique em **Finalizar compra** (`GET /checkout`).
+   - Confira nome e e-mail do usuário autenticado, tabela de itens, quantidades, subtotais e valor total.
+   - Clique em **Confirmar pedido** (`POST /pedidos`).
+   - Confirme a mensagem de sucesso em `/pedidos` e verifique em `/carrinho` que o carrinho ficou vazio.
+5. **Verificar persistência no PostgreSQL (no terminal do Codespaces):**
+
+```bash
+psql -c "SELECT * FROM pedido;"
+psql -c "SELECT * FROM pedido_item;"
 ```
 
-Você também pode sobrescrever esses valores com as variáveis de ambiente `DB_URL`, `DB_USER` e `DB_PASSWORD`.
+6. **Logout e contador de sessões:** clique em **Sair** (`/logout`) e verifique no rodapé da página inicial que o contador `Sessões ativas` foi decrementado.
 
-### 3. Tabelas e dados iniciais
+---
 
-Quando a aplicação sobe, o `DatabaseInitializer` executa `src/main/resources/db/schema.sql`. Ele cria as tabelas `produto` e `usuario` e insere os 5 produtos e os 3 usuários iniciais (`admin@test.com` / `admin123`, `carlos.lima@email.com` / `123456` e `ana.beatriz@email.com` / `123456`). O script pode ser executado mais de uma vez sem duplicar nada, e também pode ser rodado à mão no `psql` ou no pgAdmin.
+## Outras formas de execução
 
-### Estrutura de acesso a dados
+### Opção 2: Docker Compose local
 
-| Classe | Função |
-|---|---|
-| `dao.ConnectionFactory` | Abre conexões JDBC com o PostgreSQL |
-| `dao.ProdutoDAO` | `listarTodos()`, `buscarPorId(id)` |
-| `dao.UsuarioDAO` | `buscarPorEmail`, `autenticar`, `cadastrar`, ... |
-| `dao.DatabaseInitializer` | Cria o esquema na inicialização (`@WebListener`) |
-
-## Como executar
-
-O projeto pode ser aberto de duas formas:
-
-- **Opção 1: Docker.** É a mais simples, porque o PostgreSQL e o Tomcat sobem sozinhos e não é preciso instalar nada além do Docker.
-- **Opção 2: Terminal da IDE.** Usa um PostgreSQL instalado no computador e o Maven Wrapper.
-
-## Opção 1: Executar com Docker
-
-### Conceitos trabalhados
-
-- PostgreSQL com Docker
-- JDBC
-- ConnectionFactory
-- DAO
-- Servlet + JSP + banco
-
-### Pré-requisito
-
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/) instalado e aberto (`docker --version`)
-
-### Como executar
-
-No terminal da IDE, dentro da pasta do projeto:
+Requer [Docker Desktop](https://www.docker.com/products/docker-desktop/) aberto.
 
 ```bash
 docker compose up --build
 ```
 
-Acesse:
+Acesse: <http://localhost:8080>
 
-```text
-http://localhost:8080
-```
-
-Para parar e remover os contêineres:
+Comandos úteis:
 
 ```bash
-docker compose down
+docker compose down      # para e remove os contêineres
+docker compose down -v   # remove também o volume de dados do banco
+docker compose exec db psql -U postgres -d loja_web -c "SELECT * FROM pedido;"
+docker compose exec db psql -U postgres -d loja_web -c "SELECT * FROM pedido_item;"
 ```
 
-Para remover também o volume do banco (apaga todos os dados e recria tudo do zero na próxima execução):
+### Opção 3: Terminal da IDE (PostgreSQL local)
 
-```bash
-docker compose down -v
-```
+Pré-requisitos: JDK 21+ e PostgreSQL em execução em `localhost:5432`.
 
-Login padrão: `admin@test.com` / `admin123` (também existem `carlos.lima@email.com` / `123456` e `ana.beatriz@email.com` / `123456`).
-
-### O que o Docker sobe
-
-| Serviço | Imagem | Porta no computador | Descrição |
-|---|---|---|---|
-| `db` | `postgres:16-alpine` | `5433` | Banco `loja_web` (usuário `postgres`, senha `postgres`) |
-| `app` | `tomcat:9.0-jdk21-temurin` | `8080` | Aplicação compilada pelo `Dockerfile` e publicada como `ROOT` |
-
-> A aplicação só inicia depois que o PostgreSQL estiver pronto (healthcheck). As tabelas e os dados iniciais são criados automaticamente.
-
-### Comandos úteis com Docker
-
-| Comando | O que faz |
-|---|---|
-| `docker compose up --build -d` | Sobe em segundo plano e libera o terminal |
-| `docker compose logs -f app` | Mostra os logs do Tomcat em tempo real |
-| `docker compose ps` | Lista os contêineres em execução |
-| `docker compose exec db psql -U postgres -d loja_web` | Abre o `psql` dentro do contêiner do banco |
-| `docker compose exec db psql -U postgres -d loja_web -c "SELECT * FROM usuario;"` | Lista os usuários cadastrados |
-
-Para conectar pelo pgAdmin ou DBeaver: host `localhost`, porta `5433`, banco `loja_web`, usuário `postgres`, senha `postgres`.
-
-## Opção 2: Iniciar o projeto pelo terminal da IDE
-
-Abra o terminal integrado da IDE (no VS Code: **Terminal → Novo Terminal** ou `` Ctrl+` ``). Ele já abre na pasta raiz do projeto, onde fica o `pom.xml`.
-
-### Pré-requisitos
-
-- JDK 21 ou superior (`java -version`)
-- PostgreSQL rodando em `localhost:5432` (`psql --version`)
-- Maven não precisa estar instalado, porque o projeto usa o Maven Wrapper (`mvnw`)
-
-### Passo 1: Criar o banco de dados (só na primeira vez)
+1. Crie o banco na primeira execução:
 
 ```powershell
 psql -U postgres -h localhost -c "CREATE DATABASE loja_web ENCODING 'UTF8';"
 ```
 
-> Se o `psql` não for reconhecido, crie o banco pelo pgAdmin ou use o caminho completo, por exemplo
-> `& "C:\Program Files\PostgreSQL\16\bin\psql.exe" -U postgres -h localhost -c "CREATE DATABASE loja_web ENCODING 'UTF8';"`
-
-### Passo 2: (Opcional) Informar as credenciais do banco
-
-Este passo só é necessário se o usuário ou a senha forem diferentes dos que estão em `db.properties`.
-
-**PowerShell (Windows):**
+2. Ajuste `src/main/resources/db.properties` se o usuário/senha forem diferentes de `postgres`/`postgres` (ou defina `DB_URL`, `DB_USER` e `DB_PASSWORD`).
+3. Compile e inicie o servidor:
 
 ```powershell
-$env:DB_URL      = "jdbc:postgresql://localhost:5432/loja_web"
-$env:DB_USER     = "postgres"
-$env:DB_PASSWORD = "sua_senha"
-```
-
-**CMD (Windows):**
-
-```cmd
-set DB_URL=jdbc:postgresql://localhost:5432/loja_web
-set DB_USER=postgres
-set DB_PASSWORD=sua_senha
-```
-
-**Bash (Linux/macOS/Git Bash):**
-
-```bash
-export DB_URL=jdbc:postgresql://localhost:5432/loja_web
-export DB_USER=postgres
-export DB_PASSWORD=sua_senha
-```
-
-### Passo 3: Compilar e iniciar o servidor (Tomcat 9)
-
-**PowerShell / CMD (Windows):**
-
-```powershell
+# Windows (PowerShell/CMD)
 .\mvnw.cmd clean package cargo:run
-```
 
-**Bash (Linux/macOS/Git Bash):**
-
-```bash
-chmod +x mvnw   # só na primeira vez
+# Linux / macOS / Git Bash
 ./mvnw clean package cargo:run
 ```
 
-Na primeira execução, o Maven baixa as dependências e o Tomcat 9, o que pode levar alguns minutos.
-O servidor está pronto quando aparecer no terminal a mensagem `Press Ctrl-C to stop the container...`.
+4. Acesse: <http://localhost:8080/>
 
-### Passo 4: Acessar a aplicação
+---
 
-Abra no navegador: <http://localhost:8080/loja-web-sessao/>
+## Estrutura do banco e classes principais
 
-Usuários de teste: `admin@test.com` / `admin123`, `carlos.lima@email.com` / `123456` e `ana.beatriz@email.com` / `123456`.
-
-### Parar o servidor
-
-Pressione `Ctrl+C` no terminal onde o servidor está rodando.
-
-### Outros comandos úteis
-
-| Comando (Windows) | O que faz |
-|---|---|
-| `.\mvnw.cmd clean package` | Só compila e gera o `target/loja-web-sessao.war` |
-| `.\mvnw.cmd cargo:run` | Inicia o Tomcat com o último `.war` gerado |
-| `.\mvnw.cmd clean` | Apaga a pasta `target` |
-| `psql -U postgres -h localhost -d loja_web -c "SELECT * FROM usuario;"` | Lista os usuários cadastrados no banco |
-| `psql -U postgres -h localhost -d loja_web -c "SELECT * FROM produto;"` | Lista os produtos do banco |
-
-No Linux/macOS, troque `.\mvnw.cmd` por `./mvnw`.
+```text
+src/main/
+├── java/br/edu/ifto/web/
+│   ├── dao/       ConnectionFactory, DAOException, UsuarioDAO, ProdutoDAO, PedidoDAO
+│   ├── filter/    EncodingFilter, AutenticacaoFilter
+│   ├── listener/  AplicacaoListener, SessaoListener
+│   ├── model/     Usuario, Produto, ItemCarrinho, Pedido, PedidoItem
+│   └── servlet/   HomeServlet, LoginServlet, LogoutServlet, CadastroServlet,
+│                  ProdutoServlet, CarrinhoServlet, CarrinhoItemServlet,
+│                  CheckoutServlet, PedidoServlet
+├── resources/
+│   ├── db.properties
+│   └── db/schema.sql
+└── webapp/
+    ├── assets/css/style.css
+    └── WEB-INF/
+        ├── web.xml
+        └── views/ (index.jsp, login.jsp, cadastro.jsp, produtos.jsp,
+                    carrinho.jsp, checkout.jsp, pedidos.jsp)
+```

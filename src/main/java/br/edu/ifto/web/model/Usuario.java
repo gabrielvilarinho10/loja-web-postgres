@@ -9,12 +9,18 @@ public class Usuario implements Serializable {
     private final String nome;
     private final String email;
     private final String senha;
+    private final boolean ativo;
 
     public Usuario(Integer id, String nome, String email, String senha) {
+        this(id, nome, email, senha, true);
+    }
+
+    public Usuario(Integer id, String nome, String email, String senha, boolean ativo) {
         this.id = id;
         this.nome = nome;
         this.email = email;
         this.senha = senha;
+        this.ativo = ativo;
     }
 
     public Integer getId() {
@@ -31,5 +37,9 @@ public class Usuario implements Serializable {
 
     public String getSenha() {
         return senha;
+    }
+
+    public boolean isAtivo() {
+        return ativo;
     }
 }

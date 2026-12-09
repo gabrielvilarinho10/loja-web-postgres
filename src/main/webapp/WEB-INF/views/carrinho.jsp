@@ -17,11 +17,12 @@
             <a href="${pageContext.request.contextPath}/">Início</a>
             <a href="${pageContext.request.contextPath}/produtos">Produtos</a>
             <a class="ativo" href="${pageContext.request.contextPath}/carrinho">Carrinho <span class="contador">${quantidadeTotal}</span></a>
+            <a href="${pageContext.request.contextPath}/pedidos">Pedidos</a>
 
             <div class="usuario-topo">
                 <c:choose>
                     <c:when test="${not empty sessionScope.usuarioLogado}">
-                        <span class="usuario-nome">Olá, ${sessionScope.usuarioLogado.nome}</span>
+                        <span class="usuario-nome">Olá, <c:out value="${sessionScope.usuarioLogado.nome}"/></span>
                         <a class="btn-sair" href="${pageContext.request.contextPath}/logout">Sair</a>
                     </c:when>
                     <c:otherwise>
@@ -78,13 +79,30 @@
             <h3>Resumo do pedido</h3>
             <div class="resumo-linha"><span>Itens</span><strong>${quantidadeTotal}</strong></div>
             <div class="resumo-linha total"><span>Total</span><strong>R$ <fmt:formatNumber value="${valorTotal}" minFractionDigits="2" maxFractionDigits="2"/></strong></div>
+            <c:choose>
+                <c:when test="${not empty itensCarrinho}">
+                    <a class="btn btn-primario btn-bloco" href="${pageContext.request.contextPath}/checkout">Finalizar compra</a>
+                </c:when>
+                <c:otherwise>
+                    <button class="btn btn-primario btn-bloco" type="button" disabled>Finalizar compra</button>
+                </c:otherwise>
+            </c:choose>
             <a class="btn btn-secundario btn-bloco" href="${pageContext.request.contextPath}/produtos">Continuar comprando</a>
             <button id="btn-limpar" class="btn btn-perigo btn-bloco" type="button" ${empty itensCarrinho ? 'disabled' : ''}>Limpar carrinho</button>
         </aside>
     </div>
 </main>
 
-<footer><div class="container">Programação para Web I</div></footer>
+<footer>
+    <div class="container">
+        <p class="rodape-titulo">Programação para Web I</p>
+        <p class="rodape-info">
+            Aplicação iniciada em: <strong><c:out value="${applicationScope.inicioAplicacao}"/></strong>
+            &nbsp;|&nbsp;
+            Sessões ativas: <strong><c:out value="${applicationScope.sessoesAtivas}"/></strong>
+        </p>
+    </div>
+</footer>
 
 <script>
     document.querySelectorAll('.btn-remover').forEach(function (botao) {

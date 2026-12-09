@@ -67,6 +67,12 @@ public final class ConnectionFactory {
         return DriverManager.getConnection(URL, USUARIO, SENHA);
     }
 
+    public static boolean testarConexao() throws SQLException {
+        try (Connection conexao = getConnection()) {
+            return conexao.isValid(5);
+        }
+    }
+
     public static String getUrl() {
         return URL;
     }

@@ -18,13 +18,13 @@ public class UsuarioDAO {
     private static final String UNIQUE_VIOLATION = "23505";
 
     private static final String SQL_LISTAR_TODOS =
-            "SELECT id, nome, email, senha FROM usuario ORDER BY id";
+            "SELECT id, nome, email, senha, ativo FROM usuario ORDER BY id";
     private static final String SQL_BUSCAR_POR_ID =
-            "SELECT id, nome, email, senha FROM usuario WHERE id = ?";
+            "SELECT id, nome, email, senha, ativo FROM usuario WHERE id = ?";
     private static final String SQL_BUSCAR_POR_EMAIL =
-            "SELECT id, nome, email, senha FROM usuario WHERE LOWER(email) = LOWER(?)";
+            "SELECT id, nome, email, senha, ativo FROM usuario WHERE LOWER(email) = LOWER(?)";
     private static final String SQL_INSERIR =
-            "INSERT INTO usuario (nome, email, senha) VALUES (?, ?, ?) RETURNING id";
+            "INSERT INTO usuario (nome, email, senha, ativo) VALUES (?, ?, ?, TRUE) RETURNING id";
 
     public List<Usuario> listarTodos() {
         List<Usuario> usuarios = new ArrayList<>();
@@ -75,6 +75,7 @@ public class UsuarioDAO {
             return Optional.empty();
         }
         return buscarPorEmail(email)
+                .filter(Usuario::isAtivo)
                 .filter(u -> senha.equals(u.getSenha()));
     }
 
@@ -102,7 +103,7 @@ public class UsuarioDAO {
             ps.setString(3, senha);
             try (ResultSet rs = ps.executeQuery()) {
                 rs.next();
-                return new Usuario(rs.getInt(1), nomeLimpo, emailLimpo, senha);
+                return new Usuario(rs.getInt(1), nomeLimpo, emailLimpo, senha, true);
             }
         } catch (SQLException e) {
             // Outro cadastro com o mesmo e-mail pode ter ocorrido entre a verificação e o INSERT.
@@ -118,6 +119,7 @@ public class UsuarioDAO {
                 rs.getInt("id"),
                 rs.getString("nome"),
                 rs.getString("email"),
-                rs.getString("senha"));
+                rs.getString("senha"),
+                rs.getBoolean("ativo"));
     }
 }

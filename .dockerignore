@@ -1,11 +1,14 @@
 target/
 .git/
 .github/
+.devcontainer/
 .vscode/
 .idea/
 .mvn/
+.gitattributes
 mvnw
 mvnw.cmd
+start-codespaces.sh
 *.iml
 README.md
 Dockerfile

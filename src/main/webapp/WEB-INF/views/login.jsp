@@ -1,4 +1,4 @@
-<%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" language="java" %>
+<%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" language="java" session="false" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -23,15 +23,7 @@
             <a href="${pageContext.request.contextPath}/carrinho">Carrinho</a>
 
             <div class="usuario-topo">
-                <c:choose>
-                    <c:when test="${not empty sessionScope.usuarioLogado}">
-                        <span class="usuario-nome">Olá, ${sessionScope.usuarioLogado.nome}</span>
-                        <a class="btn-sair" href="${pageContext.request.contextPath}/logout">Sair</a>
-                    </c:when>
-                    <c:otherwise>
-                        <a class="btn-entrar" href="${pageContext.request.contextPath}/login">Entrar</a>
-                    </c:otherwise>
-                </c:choose>
+                <a class="btn-entrar" href="${pageContext.request.contextPath}/login">Entrar</a>
             </div>
         </nav>
     </div>
@@ -94,7 +86,12 @@
 
 <footer>
     <div class="container">
-        Programação para Web I
+        <p class="rodape-titulo">Programação para Web I</p>
+        <p class="rodape-info">
+            Aplicação iniciada em: <strong><c:out value="${applicationScope.inicioAplicacao}"/></strong>
+            &nbsp;|&nbsp;
+            Sessões ativas: <strong><c:out value="${applicationScope.sessoesAtivas}"/></strong>
+        </p>
     </div>
 </footer>
 
